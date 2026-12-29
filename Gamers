@@ -1,0 +1,46 @@
+from flask import Flask, render_template_string, request, jsonify
+import logging
+
+app = Flask(__name__)
+logging.basicConfig(level=logging.INFO)
+
+# Простой HTML-шаблон для примера интерфейса
+HTML_PAGE = '''
+<!DOCTYPE html>
+<html>
+<head><title>Auth</title></head>
+<body>
+    <h2>Login</h2>
+    <input type="text" id="phone" placeholder="Phone number">
+    <button onclick="sendData()">Submit</button>
+    <script>
+        function sendData() {
+            let phone = document.getElementById('phone').value;
+            fetch('/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({phone: phone})
+            }).then(res => res.json()).then(data => console.log(data));
+        }
+    </script>
+</body>
+</html>
+'''
+
+@app.route('/')
+def index():
+    return render_template_string(HTML_PAGE)
+
+@app.route('/login', methods=['POST'])
+def login():
+    data = request.get_json()
+    phone = data.get('phone')
+    app.logger.info(f"[+] Received phone number: {phone}")
+    
+    # Здесь код для передачи номера в Telegram API (например, через Telethon)
+    # client.send_code_request(phone)
+    
+    return jsonify({"status": "code_sent"})
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
